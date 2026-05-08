@@ -1,0 +1,733 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0"/>
+<title>Momentum AI</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=IBM+Plex+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{
+  --bg:#07080f;--s1:#0d0f1a;--s3:#1a1e2e;
+  --border:#1e2235;--border2:#252a3f;
+  --text:#e4e2dc;--text2:#7e8ba8;--text3:#3a4058;
+  --blue:#5b8fff;--green:#2dd98f;--amber:#f5a623;--red:#f05252;--purple:#a78df5;
+}
+html{height:100%;-webkit-text-size-adjust:100%}
+body{min-height:100%;font-family:'IBM Plex Sans',sans-serif;font-size:14px;background:var(--bg);color:var(--text);overflow-x:hidden}
+
+/* ── TOPBAR ── */
+#topbar{
+  position:fixed;top:0;left:0;right:0;height:52px;z-index:200;
+  background:rgba(7,8,15,.95);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+  border-bottom:1px solid var(--border);
+  display:flex;align-items:center;padding:0 16px;gap:10px
+}
+.brand{font-family:'Playfair Display',serif;font-size:19px;font-weight:700;letter-spacing:-.02em;display:flex;align-items:center;gap:7px;white-space:nowrap}
+.orb{width:7px;height:7px;border-radius:50%;background:var(--blue);box-shadow:0 0 10px var(--blue);animation:orb 3s ease-in-out infinite;flex-shrink:0}
+@keyframes orb{0%,100%{opacity:1}50%{opacity:.3}}
+.aibadge{font-size:9px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--blue);border:1px solid #1c3a7a;background:#0d1e42;border-radius:20px;padding:2px 8px;white-space:nowrap}
+
+/* Hamburger (mobile only) */
+#hambtn{
+  display:none;background:none;border:none;color:var(--text2);cursor:pointer;
+  padding:6px;margin-left:auto;flex-shrink:0;
+}
+#hambtn svg{display:block}
+
+#newbtn{
+  margin-left:auto;background:var(--blue);color:#fff;border:none;border-radius:7px;
+  padding:7px 14px;font-family:'IBM Plex Sans',sans-serif;font-size:13px;font-weight:600;
+  cursor:pointer;white-space:nowrap;transition:opacity .15s;flex-shrink:0
+}
+#newbtn:active{opacity:.75}
+
+/* ── APP SHELL ── */
+#app{display:flex;padding-top:52px;min-height:100vh}
+
+/* ── SIDEBAR ── */
+#sidebar{
+  width:255px;flex-shrink:0;border-right:1px solid var(--border);
+  background:var(--s1);display:flex;flex-direction:column;
+  position:sticky;top:52px;height:calc(100vh - 52px);overflow:hidden
+}
+#slist{flex:1;overflow-y:auto;padding:8px}
+.s-empty{padding:32px 14px;text-align:center;color:var(--text3);font-size:12px;line-height:1.7}
+.gitem{border-radius:8px;padding:10px 12px;cursor:pointer;margin-bottom:3px;border:1px solid transparent;transition:background .15s}
+.gitem:hover,.gitem:active{background:var(--s3)}
+.gitem.active{background:#111828;border-color:#1c3a7a}
+.gitem-title{font-size:12px;font-weight:600;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-bottom:5px}
+.gitem.active .gitem-title{color:#7eb5ff}
+.gbar{height:2px;background:var(--border2);border-radius:99px;overflow:hidden}
+.gbarfill{height:100%;background:var(--blue);border-radius:99px;transition:width .3s}
+
+/* Mobile sidebar drawer */
+#sidebar-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:150;backdrop-filter:blur(2px)}
+#sidebar-overlay.open{display:block}
+
+/* ── MAIN ── */
+#main{flex:1;min-width:0;display:flex;flex-direction:column}
+
+/* ── HOME ── */
+#home{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:40px 20px 60px}
+.hero{text-align:center;max-width:520px;margin-bottom:36px;width:100%}
+.hero h1{font-family:'Playfair Display',serif;font-size:40px;font-weight:400;letter-spacing:-.03em;line-height:1.12;margin-bottom:12px}
+.hero h1 i{color:var(--blue);font-style:italic}
+.hero p{color:var(--text2);font-size:14px;font-weight:300;line-height:1.75}
+.formbox{width:100%;max-width:560px;display:flex;flex-direction:column;gap:13px}
+.flbl{font-size:9px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--text3);display:block;margin-bottom:5px}
+.fi{
+  width:100%;background:var(--s1);border:1px solid var(--border2);border-radius:9px;
+  color:var(--text);font-family:'IBM Plex Sans',sans-serif;font-size:16px;/* 16px prevents iOS zoom */
+  padding:11px 13px;outline:none;transition:border-color .2s,box-shadow .2s;line-height:1.5;
+  -webkit-appearance:none;appearance:none
+}
+.fi:focus{border-color:var(--blue);box-shadow:0 0 0 3px #5b8fff15}
+.fi::placeholder{color:var(--text3)}
+textarea.fi{resize:none}
+select.fi{cursor:pointer}
+select.fi option{background:var(--s1)}
+.frow{display:flex;gap:10px}
+.frow>*{flex:1;min-width:0}
+#genbtn{
+  width:100%;padding:14px;background:linear-gradient(135deg,#1d4ed8,#6d28d9);color:#fff;
+  border:none;border-radius:9px;font-family:'IBM Plex Sans',sans-serif;font-size:15px;
+  font-weight:600;cursor:pointer;margin-top:4px;box-shadow:0 4px 24px #1d4ed844;
+  transition:opacity .15s;letter-spacing:.01em;-webkit-appearance:none
+}
+#genbtn:active:not(:disabled){opacity:.75}
+#genbtn:disabled{opacity:.45;cursor:not-allowed}
+#errbox{display:none;background:#1a0d0d;border:1px solid #6b1515;border-radius:9px;padding:13px 15px;color:#f09090;font-size:13px;line-height:1.6;margin-top:4px}
+
+/* ── LOADING ── */
+#loading{flex:1;display:none;flex-direction:column;align-items:center;justify-content:center;gap:20px;padding:60px 20px;text-align:center}
+.spin{width:42px;height:42px;border-radius:50%;border:2px solid var(--border2);border-top-color:var(--blue);animation:spin .85s linear infinite;flex-shrink:0}
+@keyframes spin{to{transform:rotate(360deg)}}
+.ltitle{font-family:'Playfair Display',serif;font-size:20px;font-weight:400;color:var(--text2);letter-spacing:-.02em}
+.lsub{font-size:12px;color:var(--text3);max-width:260px;line-height:1.7}
+
+/* ── RESULT ── */
+#result{display:none;flex-direction:column;padding:24px 20px 80px;max-width:780px;margin:0 auto;width:100%;animation:fadeup .3s ease}
+@keyframes fadeup{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+
+/* Banner */
+.banner{margin-bottom:20px;padding-bottom:18px;border-bottom:1px solid var(--border)}
+.bey{font-size:9px;font-weight:600;letter-spacing:.15em;text-transform:uppercase;color:var(--text3);margin-bottom:7px}
+.btitle{font-family:'Playfair Display',serif;font-size:26px;font-weight:400;letter-spacing:-.03em;line-height:1.2;margin-bottom:10px;word-break:break-word}
+.bchips{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.chip{font-size:10px;font-weight:600;letter-spacing:.04em;border-radius:20px;padding:3px 10px;border:1px solid;white-space:nowrap}
+.ocard{background:var(--s1);border:1px solid var(--border2);border-left:3px solid var(--blue);border-radius:9px;padding:12px 14px;margin-top:12px}
+.ocardlbl{font-size:9px;font-weight:700;letter-spacing:.13em;text-transform:uppercase;color:var(--blue);margin-bottom:4px}
+.ocardtxt{font-size:13px;color:var(--text);line-height:1.65;font-weight:300}
+
+/* Stats */
+.srow{display:flex;gap:8px;margin-bottom:20px;flex-wrap:wrap}
+.sbox{background:var(--s1);border:1px solid var(--border);border-radius:9px;padding:10px 12px;flex:1;min-width:70px;text-align:center}
+.sval{font-family:'Playfair Display',serif;font-size:24px;font-weight:400;line-height:1;margin-bottom:2px}
+.slbl{font-size:9px;text-transform:uppercase;letter-spacing:.08em;color:var(--text3)}
+
+/* Section */
+.sec{margin-bottom:20px}
+.shead{display:flex;align-items:center;gap:7px;margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid var(--border)}
+.sicon{font-size:14px;flex-shrink:0}
+.stitle{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--text2)}
+.sbadge{margin-left:auto;font-size:10px;color:var(--text3);background:var(--s3);border:1px solid var(--border);border-radius:20px;padding:1px 8px;white-space:nowrap}
+
+/* Task */
+.tcard{background:var(--s1);border:1px solid var(--border);border-left:3px solid var(--text3);border-radius:8px;padding:11px 12px;margin-bottom:7px}
+.tcard-top{display:flex;gap:9px;align-items:flex-start}
+.tchk{width:18px;height:18px;min-width:18px;border-radius:4px;border:1.5px solid var(--text3);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:11px;color:transparent;transition:all .15s;user-select:none;margin-top:1px}
+.tchk.on{background:var(--green);border-color:var(--green);color:#fff}
+.tinfo{flex:1;min-width:0}
+.ttitle{font-size:13px;font-weight:600;color:var(--text);line-height:1.4;margin-bottom:3px;word-break:break-word}
+.tdesc{font-size:12px;color:var(--text2);line-height:1.55;font-weight:300}
+.tmeta{display:flex;gap:5px;flex-wrap:wrap;margin-top:7px;align-items:center}
+.spill{font-size:9px;font-weight:700;letter-spacing:.06em;border-radius:20px;padding:3px 9px;border:1.5px solid;cursor:pointer;background:transparent;font-family:'IBM Plex Sans',sans-serif;min-height:24px;-webkit-appearance:none}
+.pbadge{font-size:9px;font-weight:700;letter-spacing:.06em;border-radius:4px;padding:2px 7px;border:1px solid}
+.dcbadge{font-size:10px;color:var(--text3);background:var(--s3);border:1px solid var(--border);border-radius:4px;padding:2px 7px}
+.catbadge{font-size:9px;font-weight:600;letter-spacing:.04em;border-radius:4px;padding:2px 7px;border:1px solid}
+
+/* Init/Blocker */
+.icard{background:var(--s1);border:1px solid;border-left:3px solid;border-radius:8px;padding:11px 13px;margin-bottom:7px}
+.ihead{display:flex;align-items:center;gap:7px;margin-bottom:5px}
+.iicon{font-size:13px;flex-shrink:0}
+.ititl{font-size:13px;font-weight:700;flex:1;min-width:0;word-break:break-word}
+.ibody{font-size:12px;color:var(--text2);line-height:1.6;font-weight:300}
+.iact{margin-top:8px;font-size:12px;font-weight:500;display:flex;gap:5px;align-items:flex-start;line-height:1.55}
+.iact span:first-child{flex-shrink:0}
+
+/* Timeline */
+.tlrow{display:flex;gap:11px;margin-bottom:10px;align-items:flex-start}
+.tldot{width:10px;height:10px;min-width:10px;border-radius:50%;flex-shrink:0;margin-top:3px;border:2px solid}
+.tlr{flex:1;min-width:0}
+.tldate{font-size:10px;font-weight:700;letter-spacing:.06em;color:var(--text3);margin-bottom:1px}
+.tltask{font-size:13px;color:var(--text);word-break:break-word}
+
+/* Bottom bar */
+.botbar{display:flex;gap:8px;flex-wrap:wrap;margin-top:24px;padding-top:18px;border-top:1px solid var(--border)}
+.botbar button{
+  background:var(--s3);border:1px solid var(--border2);color:var(--text2);
+  font-family:'IBM Plex Sans',sans-serif;font-size:13px;font-weight:600;border-radius:7px;
+  padding:9px 16px;cursor:pointer;flex:1;min-width:120px;-webkit-appearance:none
+}
+.botbar button:active{opacity:.75}
+.botbar .rebtn{background:#111e42;border-color:#1c3a7a;color:#7eb5ff}
+.botbar .dlbtn{background:#0d2a1a;border-color:#1a5c35;color:var(--green)}
+.botbar .pdfbtn{background:#1a1a0d;border-color:#4a3c10;color:var(--amber)}
+
+/* ── MOBILE OVERRIDES ── */
+@media(max-width:640px){
+  #hambtn{display:flex;align-items:center;justify-content:center}
+  #newbtn{margin-left:0}
+
+  /* Sidebar becomes a slide-in drawer */
+  #sidebar{
+    position:fixed;top:52px;left:0;bottom:0;z-index:160;
+    transform:translateX(-100%);transition:transform .25s ease;
+    width:240px;height:auto
+  }
+  #sidebar.open{transform:translateX(0)}
+
+  #app{padding-top:52px}
+
+  .hero h1{font-size:30px}
+  .hero p{font-size:13px}
+  #home{padding:28px 16px 60px;justify-content:flex-start;padding-top:32px}
+  .hero{margin-bottom:28px}
+
+  .frow{flex-direction:column;gap:13px}
+
+  #result{padding:16px 14px 80px}
+  .btitle{font-size:22px}
+  .srow{gap:6px}
+  .sbox{min-width:60px;padding:8px 10px}
+  .sval{font-size:20px}
+
+  .botbar{gap:8px}
+  .botbar button{min-width:0;flex:1}
+}
+
+@media(min-width:641px){
+  #sidebar-overlay{display:none !important}
+}
+
+/* Scrollbars */
+::-webkit-scrollbar{width:4px}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:2px}
+input[type=date],input[type=time]{color-scheme:dark}
+</style>
+</head>
+<body>
+
+<div id="topbar">
+  <div class="brand"><div class="orb"></div>Momentum</div>
+  <span class="aibadge">AI</span>
+  <!-- hamburger shown only on mobile -->
+  <button id="hambtn" onclick="toggleSidebar()" aria-label="Goals">
+    <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+      <line x1="3" y1="6" x2="17" y2="6"/><line x1="3" y1="10" x2="17" y2="10"/><line x1="3" y1="14" x2="17" y2="14"/>
+    </svg>
+  </button>
+  <button id="newbtn" onclick="goHome()">+ New Goal</button>
+</div>
+
+<!-- Sidebar overlay (mobile) -->
+<div id="sidebar-overlay" onclick="closeSidebar()"></div>
+
+<div id="app">
+  <!-- SIDEBAR -->
+  <div id="sidebar">
+    <div id="slist"><div class="s-empty">Goals appear here after generating.</div></div>
+  </div>
+
+  <!-- MAIN -->
+  <div id="main">
+
+    <!-- HOME -->
+    <div id="home">
+      <div class="hero">
+        <h1>What do you want<br>to <i>achieve?</i></h1>
+        <p>Describe your goal. AI maps every task, initiative, blocker prevention and solve to get you there.</p>
+      </div>
+      <div class="formbox">
+        <div>
+          <label class="flbl">Your Goal</label>
+          <input class="fi" id="f-goal" type="text" placeholder="e.g. Launch pilot with 3 groups by end of month" autocomplete="off"/>
+        </div>
+        <div>
+          <label class="flbl">Desired Outcome — what does success look like?</label>
+          <textarea class="fi" id="f-outcome" rows="3" placeholder="e.g. Groups onboarded, docs signed, permissions set, feedback loop live by the 31st"></textarea>
+        </div>
+        <div class="frow">
+          <div>
+            <label class="flbl">Target Date</label>
+            <input class="fi" id="f-date" type="date"/>
+          </div>
+          <div>
+            <label class="flbl">Your Role</label>
+            <input class="fi" id="f-role" type="text" placeholder="e.g. Project lead, solo…" autocomplete="off"/>
+          </div>
+        </div>
+        <div>
+          <label class="flbl">Constraints or extra context (optional)</label>
+          <input class="fi" id="f-ctx" type="text" placeholder="e.g. need legal sign-off, waiting on IT…" autocomplete="off"/>
+        </div>
+        <button id="genbtn" onclick="generate()">✦ Generate My Action Plan</button>
+        <div id="errbox"></div>
+      </div>
+    </div>
+
+    <!-- LOADING -->
+    <div id="loading">
+      <div class="spin"></div>
+      <div class="ltitle">Mapping your path…</div>
+      <div class="lsub">Analysing your goal and building a tailored plan</div>
+    </div>
+
+    <!-- RESULT -->
+    <div id="result"></div>
+
+  </div>
+</div>
+
+<script>
+var goals=[],activeId=null,taskChecked={};
+var STATUSES=['Not Started','In Progress','Blocked','Done'];
+var SC={'Not Started':'#7e8ba8','In Progress':'#f5a623','Blocked':'#f05252','Done':'#2dd98f'};
+var PC={Critical:'#f05252',High:'#f97316',Medium:'#f5a623',Low:'#4a5568'};
+var CC={Planning:'#a78df5',Communication:'#2dd98f',Legal:'#f05252',Technical:'#5b8fff',People:'#f5a623',Review:'#38bdf8'};
+
+function uid(){return Math.random().toString(36).slice(2)+Date.now().toString(36)}
+
+// ── SIDEBAR MOBILE ──
+function toggleSidebar(){
+  var s=document.getElementById('sidebar');
+  var o=document.getElementById('sidebar-overlay');
+  var open=s.classList.contains('open');
+  s.classList.toggle('open',!open);
+  o.classList.toggle('open',!open);
+}
+function closeSidebar(){
+  document.getElementById('sidebar').classList.remove('open');
+  document.getElementById('sidebar-overlay').classList.remove('open');
+}
+
+// ── SCREENS ──
+function show(id){
+  document.getElementById('home').style.display    = id==='home'    ? 'flex'  : 'none';
+  document.getElementById('loading').style.display = id==='loading' ? 'flex'  : 'none';
+  document.getElementById('result').style.display  = id==='result'  ? 'flex'  : 'none';
+  if(id==='result') document.getElementById('result').style.flexDirection='column';
+  // scroll to top on mobile
+  document.getElementById('main').scrollTop=0;
+}
+
+function goHome(){
+  closeSidebar();
+  activeId=null;
+  ['f-goal','f-outcome','f-date','f-role','f-ctx'].forEach(function(i){document.getElementById(i).value='';});
+  document.getElementById('errbox').style.display='none';
+  document.getElementById('genbtn').disabled=false;
+  show('home');
+  renderSidebar();
+}
+
+function showErr(msg){
+  var eb=document.getElementById('errbox');
+  eb.style.display='block';
+  eb.innerHTML='⚠ '+esc(msg);
+  show('home');
+  document.getElementById('genbtn').disabled=false;
+}
+
+function esc(s){
+  if(!s) return '';
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+// ── GENERATE ──
+async function generate(){
+  var goal=document.getElementById('f-goal').value.trim();
+  var outcome=document.getElementById('f-outcome').value.trim();
+  var date=document.getElementById('f-date').value;
+  var role=document.getElementById('f-role').value.trim();
+  var ctx=document.getElementById('f-ctx').value.trim();
+  if(!goal){alert('Please enter a goal.');return;}
+  document.getElementById('genbtn').disabled=true;
+  document.getElementById('errbox').style.display='none';
+  show('loading');
+
+  var today=new Date().toISOString().split('T')[0];
+  var prompt='You are a strategic planning AI. Return ONLY raw JSON — no markdown, no backticks, no explanation.\n\nUser goal: '+goal+'\nOutcome: '+(outcome||'not specified')+'\nTarget date: '+(date||'ASAP')+'\nRole: '+(role||'individual')+'\nConstraints: '+(ctx||'none')+'\nToday: '+today+'\n\nReturn JSON matching this schema exactly:\n{"title":"short title max 8 words","outcome":"clear measurable outcome","targetDate":"'+date+'","tasks":[{"id":"t1","title":"","description":"why it matters and what to do","dueDate":"YYYY-MM-DD or Week 1 etc","priority":"Critical|High|Medium|Low","status":"Not Started","category":"Planning|Communication|Legal|Technical|People|Review"}],"initiatives":[{"id":"i1","title":"","description":"what it does and why","action":"concrete step to take right now"}],"blockers":[{"id":"b1","title":"","description":"why this could block","prevention":"how to prevent it","solve":"how to fix it fast if it happens"}],"timeline":[{"date":"Day 1 or Week 1 or date","task":"what happens"}]}\n\nGenerate: 6-9 tasks in chronological order, 3-4 initiatives, 3-4 blockers, 5-7 timeline entries. Be specific to this person\'s actual goal, outcome, date and role.';
+
+  try{
+    var res=await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:3000,messages:[{role:'user',content:prompt}]})
+    });
+    if(!res.ok){var et=await res.text();throw new Error('API error '+res.status+': '+et.slice(0,200));}
+    var data=await res.json();
+    if(!data.content||!data.content.length) throw new Error('Empty response from API');
+    var raw=data.content.map(function(b){return b.text||'';}).join('');
+    var clean=raw.replace(/^```[\w]*\n?/,'').replace(/\n?```$/,'').trim();
+    var plan;
+    try{plan=JSON.parse(clean);}catch(e){throw new Error('Could not parse plan. Try again.');}
+    var g={id:uid(),inputGoal:goal,inputOutcome:outcome,inputDate:date,inputRole:role,inputCtx:ctx};
+    Object.assign(g,plan);
+    taskChecked[g.id]={};
+    goals.unshift(g);
+    activeId=g.id;
+    renderResult(g);
+    renderSidebar();
+    closeSidebar();
+  }catch(err){
+    console.error(err);
+    showErr(err.message||'Something went wrong. Please try again.');
+  }
+}
+
+// ── RENDER RESULT ──
+function renderResult(g){
+  show('result');
+  var el=document.getElementById('result');
+  var checked=taskChecked[g.id]||{};
+  var tasks=g.tasks||[];
+  var done=Object.values(checked).filter(Boolean).length;
+  var html='';
+
+  // Banner
+  html+='<div class="banner">';
+  html+='<div class="bey">YOUR GOAL</div>';
+  html+='<div class="btitle">'+esc(g.title||g.inputGoal)+'</div>';
+  html+='<div class="bchips">';
+  if(g.targetDate) html+='<span class="chip" style="color:var(--blue);border-color:#1c3a7a">🎯 '+esc(g.targetDate)+'</span>';
+  if(g.inputRole)  html+='<span class="chip" style="color:var(--text2);border-color:var(--border2)">👤 '+esc(g.inputRole)+'</span>';
+  html+='<span class="chip" style="color:#7e8ba8;border-color:#2a2f48">Not Started</span>';
+  html+='</div>';
+  if(g.outcome) html+='<div class="ocard"><div class="ocardlbl">🏁 Desired Outcome</div><div class="ocardtxt">'+esc(g.outcome)+'</div></div>';
+  html+='</div>';
+
+  // Stats
+  html+='<div class="srow">';
+  html+='<div class="sbox"><div class="sval" style="color:var(--blue)">'+tasks.length+'</div><div class="slbl">Tasks</div></div>';
+  html+='<div class="sbox"><div class="sval" style="color:var(--green)">'+(g.initiatives||[]).length+'</div><div class="slbl">Initiatives</div></div>';
+  html+='<div class="sbox"><div class="sval" style="color:var(--red)">'+(g.blockers||[]).length+'</div><div class="slbl">Blockers</div></div>';
+  html+='<div class="sbox"><div class="sval" style="color:var(--purple)">'+done+'/'+tasks.length+'</div><div class="slbl">Done</div></div>';
+  html+='</div>';
+
+  // Tasks
+  html+='<div class="sec"><div class="shead"><span class="sicon">📋</span><span class="stitle">Action Tasks</span><span class="sbadge">'+tasks.length+' steps</span></div>';
+  tasks.forEach(function(t){
+    var isOn=!!checked[t.id];
+    var sc2=SC[t.status]||'#7e8ba8';
+    var pc2=PC[t.priority]||'#4a5568';
+    var cc2=CC[t.category]||'#4a5568';
+    var bl=isOn?'var(--green)':(PC[t.priority]||'var(--text3)');
+    html+='<div class="tcard" style="border-left-color:'+bl+'">';
+    html+='<div class="tcard-top">';
+    html+='<div class="tchk'+(isOn?' on':'')+'" data-action="check" data-gid="'+g.id+'" data-tid="'+t.id+'">'+(isOn?'✓':'')+'</div>';
+    html+='<div class="tinfo">';
+    html+='<div class="ttitle"'+(isOn?' style="text-decoration:line-through;opacity:.45"':'')+'>'+esc(t.title)+'</div>';
+    if(t.description) html+='<div class="tdesc">'+esc(t.description)+'</div>';
+    html+='<div class="tmeta">';
+    html+='<button class="spill" style="color:'+sc2+';border-color:'+sc2+'" data-action="status" data-gid="'+g.id+'" data-tid="'+t.id+'">'+esc(t.status)+'</button>';
+    if(t.priority) html+='<span class="pbadge" style="color:'+pc2+';border-color:'+pc2+'55;background:'+pc2+'15">'+esc(t.priority)+'</span>';
+    if(t.category) html+='<span class="catbadge" style="color:'+cc2+';border-color:'+cc2+'44;background:'+cc2+'10">'+esc(t.category)+'</span>';
+    if(t.dueDate)  html+='<span class="dcbadge">📅 '+esc(t.dueDate)+'</span>';
+    html+='</div></div></div></div>';
+  });
+  html+='</div>';
+
+  // Initiatives
+  if((g.initiatives||[]).length){
+    html+='<div class="sec"><div class="shead"><span class="sicon">⚡</span><span class="stitle">Initiatives — Accelerate</span><span class="sbadge">'+g.initiatives.length+'</span></div>';
+    g.initiatives.forEach(function(i){
+      html+='<div class="icard" style="border-color:#2dd98f22;border-left-color:var(--green)">';
+      html+='<div class="ihead"><span class="iicon">⚡</span><span class="ititl" style="color:var(--green)">'+esc(i.title)+'</span></div>';
+      html+='<div class="ibody">'+esc(i.description)+'</div>';
+      if(i.action) html+='<div class="iact" style="color:var(--green)"><span>→</span><span>'+esc(i.action)+'</span></div>';
+      html+='</div>';
+    });
+    html+='</div>';
+  }
+
+  // Blockers
+  if((g.blockers||[]).length){
+    html+='<div class="sec"><div class="shead"><span class="sicon">🚧</span><span class="stitle">Blocker Prevention &amp; Solve</span><span class="sbadge">'+g.blockers.length+'</span></div>';
+    g.blockers.forEach(function(b){
+      html+='<div class="icard" style="border-color:#f0525222;border-left-color:var(--red)">';
+      html+='<div class="ihead"><span class="iicon">🚧</span><span class="ititl" style="color:var(--red)">'+esc(b.title)+'</span></div>';
+      html+='<div class="ibody">'+esc(b.description)+'</div>';
+      if(b.prevention) html+='<div class="iact" style="color:var(--amber)"><span>🛡</span><span><b>Prevent:</b> '+esc(b.prevention)+'</span></div>';
+      if(b.solve)      html+='<div class="iact" style="color:var(--blue)"><span>🔧</span><span><b>If it happens:</b> '+esc(b.solve)+'</span></div>';
+      html+='</div>';
+    });
+    html+='</div>';
+  }
+
+  // Timeline
+  if((g.timeline||[]).length){
+    html+='<div class="sec"><div class="shead"><span class="sicon">🗓</span><span class="stitle">Timeline</span><span class="sbadge">milestones</span></div>';
+    g.timeline.forEach(function(tl){
+      html+='<div class="tlrow"><div class="tldot" style="background:var(--blue);border-color:var(--blue)"></div><div class="tlr"><div class="tldate">'+esc(tl.date)+'</div><div class="tltask">'+esc(tl.task)+'</div></div></div>';
+    });
+    html+='</div>';
+  }
+
+  // Bottom bar — use data-action to avoid innerHTML onclick stripping
+  html+='<div class="botbar">'
+    +'<button class="rebtn" data-action="edit" data-id="'+g.id+'">✎ Edit &amp; Regenerate</button>'
+    +'<button class="dlbtn" data-action="html" data-id="'+g.id+'">⬇ Save as HTML</button>'
+    +'<button class="dlbtn pdfbtn" data-action="pdf" data-id="'+g.id+'">🖨 Save as PDF</button>'
+    +'<button data-action="new">+ New Goal</button>'
+    +'</div>';
+
+  el.innerHTML=html;
+
+  // Attach click handlers after innerHTML set
+  el.querySelectorAll('[data-action]').forEach(function(btn){
+    btn.addEventListener('click',function(e){
+      var action=btn.getAttribute('data-action');
+      var id=btn.getAttribute('data-id');
+      var gid=btn.getAttribute('data-gid');
+      var tid=btn.getAttribute('data-tid');
+      if(action==='edit')    editGoal(id);
+      else if(action==='html') downloadHTML(id);
+      else if(action==='pdf')  printPDF(id);
+      else if(action==='new')  goHome();
+      else if(action==='check')  toggleTask(gid,tid);
+      else if(action==='status') cycleStatus(e,gid,tid);
+    });
+  });
+}
+
+// ── INTERACTIONS ──
+function toggleTask(gid,tid){
+  if(!taskChecked[gid]) taskChecked[gid]={};
+  taskChecked[gid][tid]=!taskChecked[gid][tid];
+  var g=goals.find(function(x){return x.id===gid;});
+  if(g){renderResult(g);renderSidebar();}
+}
+
+function cycleStatus(e,gid,tid){
+  e.stopPropagation();
+  var g=goals.find(function(x){return x.id===gid;});if(!g)return;
+  var t=g.tasks.find(function(x){return x.id===tid;});if(!t)return;
+  var i=STATUSES.indexOf(t.status);
+  t.status=STATUSES[(i+1)%STATUSES.length];
+  renderResult(g);
+}
+
+function editGoal(id){
+  var g=goals.find(function(x){return x.id===id;});if(!g)return;
+  goals=goals.filter(function(x){return x.id!==id;});
+  delete taskChecked[id];
+  document.getElementById('f-goal').value=g.inputGoal||'';
+  document.getElementById('f-outcome').value=g.inputOutcome||'';
+  document.getElementById('f-date').value=g.inputDate||'';
+  document.getElementById('f-role').value=g.inputRole||'';
+  document.getElementById('f-ctx').value=g.inputCtx||'';
+  document.getElementById('genbtn').disabled=false;
+  show('home');renderSidebar();
+}
+
+function openGoal(id){
+  var g=goals.find(function(x){return x.id===id;});if(!g)return;
+  activeId=id;renderResult(g);renderSidebar();closeSidebar();
+}
+
+function renderSidebar(){
+  var el=document.getElementById('slist');
+  if(!goals.length){el.innerHTML='<div class="s-empty">Goals appear here after generating.</div>';return;}
+  el.innerHTML=goals.map(function(g){
+    var tasks=g.tasks||[];
+    var done=Object.values(taskChecked[g.id]||{}).filter(Boolean).length;
+    var pct=tasks.length?Math.round(done/tasks.length*100):0;
+    return '<div class="gitem'+(g.id===activeId?' active':'')+'" data-goalid="'+g.id+'">'
+      +'<div class="gitem-title">'+esc(g.title||g.inputGoal)+'</div>'
+      +'<div class="gbar"><div class="gbarfill" style="width:'+pct+'%"></div></div>'
+      +'</div>';
+  }).join('');
+  el.querySelectorAll('[data-goalid]').forEach(function(item){
+    item.addEventListener('click',function(){
+      openGoal(item.getAttribute('data-goalid'));
+    });
+  });
+}
+
+// ── DOWNLOAD ──
+function buildExportHTML(g){
+  var checked=taskChecked[g.id]||{};
+  var tasks=g.tasks||[];
+  var done=Object.values(checked).filter(Boolean).length;
+  var date=new Date().toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'});
+
+  var body='';
+
+  // Header
+  body+='<div class="header">';
+  body+='<div class="eyebrow">ACTION PLAN</div>';
+  body+='<h1>'+esc(g.title||g.inputGoal)+'</h1>';
+  body+='<div class="meta">';
+  if(g.targetDate) body+='<span class="tag">🎯 Target: '+esc(g.targetDate)+'</span>';
+  if(g.inputRole)  body+='<span class="tag">👤 '+esc(g.inputRole)+'</span>';
+  body+='<span class="tag">Generated: '+date+'</span>';
+  body+='</div>';
+  if(g.outcome) body+='<div class="outcome-box"><div class="outcome-lbl">🏁 DESIRED OUTCOME</div><div class="outcome-txt">'+esc(g.outcome)+'</div></div>';
+  body+='</div>';
+
+  // Stats
+  body+='<div class="stats">';
+  body+='<div class="stat"><div class="stat-n">'+tasks.length+'</div><div class="stat-l">Tasks</div></div>';
+  body+='<div class="stat"><div class="stat-n">'+(g.initiatives||[]).length+'</div><div class="stat-l">Initiatives</div></div>';
+  body+='<div class="stat"><div class="stat-n">'+(g.blockers||[]).length+'</div><div class="stat-l">Blockers</div></div>';
+  body+='<div class="stat"><div class="stat-n">'+done+'/'+tasks.length+'</div><div class="stat-l">Done</div></div>';
+  body+='</div>';
+
+  // Tasks
+  body+='<div class="section"><div class="sec-title">📋 ACTION TASKS</div>';
+  tasks.forEach(function(t,i){
+    var isOn=!!checked[t.id];
+    var pc2=PC[t.priority]||'#555';
+    body+='<div class="task'+(isOn?' done':'')+'">';
+    body+='<div class="task-num">'+(isOn?'✓':(i+1))+'</div>';
+    body+='<div class="task-body">';
+    body+='<div class="task-title">'+esc(t.title)+'</div>';
+    if(t.description) body+='<div class="task-desc">'+esc(t.description)+'</div>';
+    body+='<div class="task-meta">';
+    body+='<span class="badge" style="color:'+pc2+';border-color:'+pc2+'66">'+esc(t.priority||'')+'</span>';
+    body+='<span class="badge">'+esc(t.status||'')+'</span>';
+    if(t.category) body+='<span class="badge">'+esc(t.category)+'</span>';
+    if(t.dueDate)  body+='<span class="badge">📅 '+esc(t.dueDate)+'</span>';
+    body+='</div></div></div>';
+  });
+  body+='</div>';
+
+  // Initiatives
+  if((g.initiatives||[]).length){
+    body+='<div class="section"><div class="sec-title">⚡ INITIATIVES — ACCELERATE</div>';
+    g.initiatives.forEach(function(ini){
+      body+='<div class="icard green">';
+      body+='<div class="icard-title">⚡ '+esc(ini.title)+'</div>';
+      body+='<div class="icard-body">'+esc(ini.description)+'</div>';
+      if(ini.action) body+='<div class="icard-action">→ '+esc(ini.action)+'</div>';
+      body+='</div>';
+    });
+    body+='</div>';
+  }
+
+  // Blockers
+  if((g.blockers||[]).length){
+    body+='<div class="section"><div class="sec-title">🚧 BLOCKER PREVENTION &amp; SOLVE</div>';
+    g.blockers.forEach(function(b){
+      body+='<div class="icard red">';
+      body+='<div class="icard-title">🚧 '+esc(b.title)+'</div>';
+      body+='<div class="icard-body">'+esc(b.description)+'</div>';
+      if(b.prevention) body+='<div class="icard-action amber">🛡 <b>Prevent:</b> '+esc(b.prevention)+'</div>';
+      if(b.solve)      body+='<div class="icard-action blue">🔧 <b>If it happens:</b> '+esc(b.solve)+'</div>';
+      body+='</div>';
+    });
+    body+='</div>';
+  }
+
+  // Timeline
+  if((g.timeline||[]).length){
+    body+='<div class="section"><div class="sec-title">🗓 TIMELINE</div><div class="timeline">';
+    g.timeline.forEach(function(tl){
+      body+='<div class="tl-row"><div class="tl-dot"></div><div class="tl-content"><div class="tl-date">'+esc(tl.date)+'</div><div class="tl-task">'+esc(tl.task)+'</div></div></div>';
+    });
+    body+='</div></div>';
+  }
+
+  body+='<div class="footer">Generated by Momentum AI · '+date+'</div>';
+
+  return '<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"/>'
+    +'<meta name="viewport" content="width=device-width,initial-scale=1.0"/>'
+    +'<title>'+esc(g.title||g.inputGoal)+' — Momentum AI</title>'
+    +'<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=IBM+Plex+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>'
+    +'<style>'
+    +'*{box-sizing:border-box;margin:0;padding:0}'
+    +'body{font-family:"IBM Plex Sans",sans-serif;font-size:14px;background:#fff;color:#1a1a2e;padding:0;line-height:1.5}'
+    +'.page{max-width:760px;margin:0 auto;padding:48px 40px 80px}'
+    +'@media print{.page{padding:24px 32px 60px}}'
+    +'.header{margin-bottom:32px;padding-bottom:24px;border-bottom:2px solid #e8e8ef}'
+    +'.eyebrow{font-size:9px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:#9090aa;margin-bottom:10px}'
+    +'h1{font-family:"Playfair Display",serif;font-size:32px;font-weight:700;letter-spacing:-.025em;line-height:1.15;color:#0d0f1a;margin-bottom:12px}'
+    +'.meta{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}'
+    +'.tag{font-size:11px;font-weight:600;border:1px solid #d0d0e0;border-radius:20px;padding:3px 10px;color:#555;background:#f8f8fc}'
+    +'.outcome-box{background:#f0f4ff;border:1px solid #c8d8ff;border-left:4px solid #3b7fff;border-radius:8px;padding:14px 16px;margin-top:16px}'
+    +'.outcome-lbl{font-size:9px;font-weight:700;letter-spacing:.13em;text-transform:uppercase;color:#3b7fff;margin-bottom:5px}'
+    +'.outcome-txt{font-size:13px;color:#1a1a3e;line-height:1.65;font-weight:300}'
+    +'.stats{display:flex;gap:12px;margin-bottom:28px;flex-wrap:wrap}'
+    +'.stat{background:#f8f8fc;border:1px solid #e0e0ef;border-radius:9px;padding:12px 18px;flex:1;min-width:80px;text-align:center}'
+    +'.stat-n{font-family:"Playfair Display",serif;font-size:26px;font-weight:700;color:#3b7fff;line-height:1;margin-bottom:3px}'
+    +'.stat-l{font-size:9px;text-transform:uppercase;letter-spacing:.08em;color:#aaa}'
+    +'.section{margin-bottom:28px}'
+    +'.sec-title{font-size:10px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#888;border-bottom:1px solid #e8e8ef;padding-bottom:8px;margin-bottom:12px}'
+    +'.task{display:flex;gap:12px;background:#f8f8fc;border:1px solid #e8e8ef;border-left:3px solid #3b7fff;border-radius:7px;padding:11px 13px;margin-bottom:7px}'
+    +'.task.done{opacity:.55}'
+    +'.task.done .task-title{text-decoration:line-through}'
+    +'.task-num{width:22px;min-width:22px;height:22px;border-radius:5px;background:#3b7fff;color:#fff;font-size:10px;font-weight:700;display:flex;align-items:center;justify-content:center;margin-top:1px;flex-shrink:0}'
+    +'.task.done .task-num{background:#22c55e}'
+    +'.task-body{flex:1;min-width:0}'
+    +'.task-title{font-size:13px;font-weight:600;color:#1a1a2e;margin-bottom:3px}'
+    +'.task-desc{font-size:12px;color:#555;line-height:1.55;font-weight:300;margin-bottom:7px}'
+    +'.task-meta{display:flex;gap:5px;flex-wrap:wrap}'
+    +'.badge{font-size:9px;font-weight:600;letter-spacing:.05em;border-radius:4px;padding:2px 7px;border:1px solid #ccc;color:#555;background:#f0f0f8}'
+    +'.icard{border:1px solid;border-left:3px solid;border-radius:8px;padding:12px 14px;margin-bottom:8px}'
+    +'.icard.green{border-color:#b6f0d8;border-left-color:#22c55e;background:#f0fdf7}'
+    +'.icard.red{border-color:#fbd5d5;border-left-color:#ef4444;background:#fff5f5}'
+    +'.icard-title{font-size:13px;font-weight:700;margin-bottom:4px}'
+    +'.icard.green .icard-title{color:#16a34a}'
+    +'.icard.red .icard-title{color:#dc2626}'
+    +'.icard-body{font-size:12px;color:#555;line-height:1.6;font-weight:300}'
+    +'.icard-action{margin-top:7px;font-size:12px;font-weight:500;line-height:1.55}'
+    +'.icard-action.amber{color:#b45309}'
+    +'.icard-action.blue{color:#1d4ed8}'
+    +'.icard.green .icard-action{color:#15803d}'
+    +'.timeline{padding-left:4px}'
+    +'.tl-row{display:flex;gap:14px;margin-bottom:10px;align-items:flex-start}'
+    +'.tl-dot{width:10px;min-width:10px;height:10px;border-radius:50%;background:#3b7fff;border:2px solid #3b7fff;margin-top:3px}'
+    +'.tl-content{flex:1}'
+    +'.tl-date{font-size:10px;font-weight:700;letter-spacing:.07em;color:#aaa;margin-bottom:1px}'
+    +'.tl-task{font-size:13px;color:#1a1a2e}'
+    +'.footer{margin-top:48px;padding-top:20px;border-top:1px solid #e8e8ef;font-size:11px;color:#aaa;text-align:center}'
+    +'@media print{'
+    +'body{-webkit-print-color-adjust:exact;print-color-adjust:exact}'
+    +'.task,.icard,.stat,.outcome-box{break-inside:avoid}'
+    +'.section{break-inside:avoid}'
+    +'}'
+    +'</style></head><body><div class="page">'+body+'</div></body></html>';
+}
+
+function downloadHTML(gid){
+  var g=goals.find(function(x){return x.id===gid;});
+  if(!g) return;
+  var html=buildExportHTML(g);
+  var blob=new Blob([html],{type:'text/html;charset=utf-8'});
+  var a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download=(g.title||'momentum-plan').replace(/[^a-z0-9]/gi,'-').toLowerCase()+'.html';
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+
+function printPDF(gid){
+  var g=goals.find(function(x){return x.id===gid;});
+  if(!g) return;
+  var html=buildExportHTML(g);
+  var win=window.open('','_blank','width=900,height=700');
+  if(!win){alert('Please allow popups to use PDF export.');return;}
+  win.document.write(html);
+  win.document.close();
+  win.onload=function(){
+    win.focus();
+    win.print();
+  };
+}
+
+show('home');
+</script>
+</body>
+</html>
